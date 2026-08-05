@@ -147,8 +147,27 @@ function showToast(msg, kind){
   setTimeout(()=> el.classList.remove("show"), 2600);
 }
 
+const DEVICE_KEY = "chiller_device_identity"; // เก็บ {pin,name,position} ไว้ในเครื่องหลังยืนยันครั้งแรก
+
+function saveDeviceIdentity(pin, name, position){
+  try{ localStorage.setItem(DEVICE_KEY, JSON.stringify({ pin, name, position })); }catch(e){}
+}
+function getDeviceIdentity(){
+  try{ return JSON.parse(localStorage.getItem(DEVICE_KEY)); }catch(e){ return null; }
+}
+function clearDeviceIdentity(){
+  try{ localStorage.removeItem(DEVICE_KEY); }catch(e){}
+}
+
 function init(){
-  renderPinGate();
+  // ถ้าเครื่องนี้เคยยืนยันตัวตนไว้แล้ว ข้ามหน้ากรอก PIN ไปเลย สแกนแล้วเจอชื่อทันที
+  const saved = getDeviceIdentity();
+  if (saved && saved.pin && saved.name){
+    verifiedPin = saved.pin; verifiedName = saved.name; verifiedPosition = saved.position;
+    renderChecklist();
+  } else {
+    renderPinGate();
+  }
 }
 
 // ---------- ขั้นที่ 1: ยืนยันตัวตนด้วย PIN ----------
@@ -157,7 +176,7 @@ function renderPinGate(){
   app.innerHTML = `
     <div class="card">
       <div class="pin-title">ยืนยันตัวตนก่อนเริ่มตรวจ</div>
-      <div class="pin-hint">กรอกรหัสพนักงานของคุณ ระบบจะแสดงชื่อจริงให้ยืนยันก่อนเริ่มตรวจ</div>
+      <div class="pin-hint">กรอกรหัสพนักงานของคุณ ระบบจะแสดงชื่อจริงให้ยืนยันก่อนเริ่มตรวจ (กรอกแค่ครั้งแรกที่ใช้เครื่องนี้เท่านั้น ครั้งต่อไปสแกนแล้วจะขึ้นชื่อให้ทันที)</div>
       <label>รหัสพนักงาน (PIN)</label>
       <input type="password" id="pinInput" inputmode="numeric" placeholder="เช่น 1001" autofocus>
       <button class="big-btn" id="checkPinBtn">ตรวจสอบรหัส</button>
@@ -186,13 +205,14 @@ async function checkPin(){
           <div class="name">${data.name}</div>
           <div class="pos">${data.position || ""}</div>
           <div class="confirm-actions">
-            <button class="btn-yes" id="yesBtn">✅ ใช่ ฉันคือคนนี้</button>
+            <button class="btn-yes" id="yesBtn">✅ ใช่ ฉันคือคนนี้ (จำเครื่องนี้ไว้)</button>
             <button class="btn-no" id="noBtn">ไม่ใช่ฉัน</button>
           </div>
         </div>
       `;
       document.getElementById("yesBtn").addEventListener("click", ()=>{
         verifiedPin = pin; verifiedName = data.name; verifiedPosition = data.position;
+        saveDeviceIdentity(pin, data.name, data.position); // จำเครื่องนี้ไว้ ครั้งต่อไปไม่ต้องกรอก PIN อีก
         renderChecklist();
       });
       document.getElementById("noBtn").addEventListener("click", renderPinGate);
@@ -207,7 +227,15 @@ async function checkPin(){
 
 // ---------- ขั้นที่ 2: แบบตรวจเช็กอุปกรณ์ทั้งหมด ----------
 function renderChecklist(){
-  document.getElementById("topSub").textContent = "ผู้ตรวจ: " + verifiedName + (verifiedPosition ? (" · " + verifiedPosition) : "");
+  document.getElementById("topSub").innerHTML = "ผู้ตรวจ: " + verifiedName + (verifiedPosition ? (" · " + verifiedPosition) : "")
+    + ` · <a href="#" id="switchUserLink" style="color:#fff;text-decoration:underline;">เปลี่ยนผู้ใช้งาน</a>`;
+  document.getElementById("switchUserLink").addEventListener("click", (e)=>{
+    e.preventDefault();
+    clearDeviceIdentity();
+    verifiedPin = null; verifiedName = null; verifiedPosition = null;
+    document.getElementById("topSub").textContent = "อาคารภูมิสิริมังคลานุสรณ์";
+    renderPinGate();
+  });
   const app = document.getElementById("app");
 
   const sectionsHtml = EQUIPMENT.map(eq => {
