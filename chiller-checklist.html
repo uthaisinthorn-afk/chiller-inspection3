@@ -44,6 +44,8 @@
   .eq-tag{font-size:11.5px;color:var(--muted);margin-bottom:10px;}
   .item-row{margin-bottom:12px;}
   .item-title{font-size:13.5px;font-weight:600;margin-bottom:6px;}
+  .value-input{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:8px;font-size:14px;font-family:inherit;}
+  .value-input:focus{border-color:var(--teal);outline:none;}
   .toggle-pair{display:flex;gap:8px;}
   .toggle-btn{
     flex:1;padding:9px 6px;border-radius:8px;border:1.5px solid var(--line);background:#fff;
@@ -92,7 +94,7 @@
 
 <script>
 const CONFIG = {
-  GAS_URL: "https://script.google.com/macros/s/AKfycbwkq312-soPo6qeUyPgunWpcc4I1DSqif63xVwCqa3LEicpGAG2DykAbpzywqZTY-IEaQ/exec"
+  GAS_URL: "https://script.google.com/macros/s/AKfycby3lggHOMS2vHS0Euahb2OMwr6HmkG_QDRDIgo5Y4pbqtk0SjZAVfvrVu5-ZIBX9oGQ/exec"
 };
 
 // สำเนารายการอุปกรณ์ไว้ในเครื่อง (แก้ไข/เพิ่ม-ลดได้ตามของจริงหน้างาน)
@@ -245,19 +247,14 @@ function renderChecklist(){
       return `
         <div class="item-row">
           <div class="item-title">${item.title}</div>
-          <div class="toggle-pair">
-            <button type="button" class="toggle-btn ok" id="${ckey}_ok" onclick="toggleCheck('${ckey}','ok')">${item.okLabel}</button>
-            <button type="button" class="toggle-btn bad" id="${ckey}_bad" onclick="toggleCheck('${ckey}','bad')">${item.badLabel}</button>
-          </div>
-          <div class="reason-box" id="${ckey}_reasonbox">
-            <textarea id="${ckey}_reason" placeholder="${item.placeholder}"></textarea>
-          </div>
+          <input type="text" id="${ckey}_value" class="value-input" placeholder="${item.placeholder}">
         </div>
       `;
     }).join("");
     return `
       <div class="section">
         <div class="eq-head">${eq.name}</div>
+
         <div class="eq-tag">${eq.tag} · ${TYPE_LABELS[eq.type] || eq.type}</div>
         ${itemsHtml}
       </div>
@@ -294,16 +291,6 @@ function renderChecklist(){
   document.getElementById("galleryInput").addEventListener("change", onPhotosSelected);
   document.getElementById("submitBtn").addEventListener("click", onSubmit);
   renderThumbs();
-}
-
-function toggleCheck(key, value){
-  checks[key] = value;
-  const okBtn = document.getElementById(key+"_ok");
-  const badBtn = document.getElementById(key+"_bad");
-  const reasonBox = document.getElementById(key+"_reasonbox");
-  okBtn.classList.toggle("active", value==="ok");
-  badBtn.classList.toggle("active", value==="bad");
-  reasonBox.classList.toggle("show", value==="bad");
 }
 
 async function onPhotosSelected(e){
@@ -351,17 +338,11 @@ function validate(){
     const items = CHECKLISTS[eq.type] || [];
     for (const item of items){
       const ckey = eq.tag + "_" + item.key;
-      if (!checks[ckey]){
-        showToast("กรุณาติ๊กสถานะให้ครบทุกข้อ (" + eq.name + ")", "err");
+      const valEl = document.getElementById(ckey+"_value");
+      if (!valEl.value.trim()){
+        showToast("กรุณากรอกผลตรวจให้ครบทุกข้อ (" + eq.name + ")", "err");
+        valEl.focus();
         return false;
-      }
-      if (checks[ckey] === "bad"){
-        const reasonEl = document.getElementById(ckey+"_reason");
-        if (!reasonEl.value.trim()){
-          showToast("กรุณาระบุเหตุผลในข้อที่ไม่ผ่าน (" + eq.name + ")", "err");
-          reasonEl.focus();
-          return false;
-        }
       }
     }
   }
@@ -378,8 +359,8 @@ async function onSubmit(){
       checks: eqItems.map(item => {
         const ckey = eq.tag + "_" + item.key;
         return {
-          key: item.key, title: item.title, status: checks[ckey],
-          reason: document.getElementById(ckey+"_reason") ? document.getElementById(ckey+"_reason").value.trim() : ""
+          key: item.key, title: item.title,
+          value: document.getElementById(ckey+"_value").value.trim()
         };
       })
     };
