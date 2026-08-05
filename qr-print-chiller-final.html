@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<title>พิมพ์ QR Code — ห้อง Chiller Plant</title>
+<style>
+  @page { size: A4; margin: 10mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Sarabun","Tahoma",sans-serif; margin:0; padding:16px; background:#f2f2f2; }
+  .toolbar { max-width:400px; margin:0 auto 16px; text-align:center; }
+  .toolbar button { background:#0f7a72; color:#fff; border:none; border-radius:8px; padding:10px 22px; font-size:14px; cursor:pointer; }
+  .sheet { max-width:320px; margin:0 auto; background:#fff; padding:10px; }
+  .qr-card { border:1.5px dashed #999; border-radius:12px; padding:20px 16px; text-align:center; }
+  .room-name { font-size:19px; font-weight:800; color:#0e2a3d; line-height:1.3; }
+  .room-meta { font-size:12.5px; color:#6b7178; margin:4px 0 14px; }
+  .qr-img { width:100%; max-width:230px; height:auto; }
+  .room-id { font-size:11.5px; color:#999; margin-top:10px; }
+  @media print { body{background:#fff;padding:0;} .toolbar{display:none;} }
+</style>
+</head>
+<body>
+  <div class="toolbar"><button onclick="window.print()">🖨️ พิมพ์ QR Code</button></div>
+  <div class="sheet">
+    <div class="qr-card">
+      <div class="room-name">🧊 ห้อง Chiller Plant</div>
+      <div class="room-meta">สแกนเพื่อตรวจเช็กประจำวัน</div>
+      <img class="qr-img" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAZoAAAGaAQAAAAAefbjOAAADZUlEQVR4nO2cUYrkOAyGP20M/ejAHGCOktxs6ZslR5kDLNiPDQ6aB8uJexcWpmdIdbvkh9CV8kc5RK1Iv+SI8stj/+vXGXDIIYe+KJTFxpoD7DPUcyuHsM8gIoE2Kdy9PIfuhVBNk6qqKosWgPaxftsGi6rWydsnvyaHfh+y/30mVU0gaxZhScAuwQ7mNx6xPIduhEL/Ic+wbNVRFCEqQvxHWNK3By3PoQdDk0IOAIcAoBuT6uv8x3/Joc8KVR/Rp6DRfAS7gC4/BPMRUYF87/Icegh01CzCzmR7kMjfaVJZmcxcdhERme9fnkO3Ql02oZqmllLUrMMyEc78ow7PNUaGWvaZpjPdLOjW/mJJk+oWewNxixga6r3AxlRFCTMGLTRjOI0muo8YH4oFiG9NbMgvKjKbldihTilUjeILXJNDH4Y6zbI+K86DSZjxVCqjuo94AogrnrzufjWG6g9qUFmwKXgc8SzQIdUz7N8L+iqWguoWS9W4dcsiloR8lWty6COjJhf/SjI36JxCU63snPuI4aFJReZDdOMQq2rFgr7Oh+gWC6o/XiwTecTyHLoV6gQIix5aPFm/XtIVR7RA033EyBD/STOiag0q6xMitnhSE7hFjA+hmk6ZKjZd6tKzNyzxbDqmW8TgUBOmOW93vLqprqpHwfqq3EeMDp0+ghYztEJGd24DmgdxixgcapFlbO2UVuHgrGtoV/Xwp8b4UID8TQVCEZiK7ushWrvq8gzkUCAmpPZVxXTr8hy6HQpVe4BDFECWNAMxoWQQAN3XUDArCeXTX5NDvwsdQpWpRERfvxdqI1XduQFAfJN68Nrn8JAFkF2XVMIE7CU1eeIqgHocMTx0KlTTKVKCmUBLQVt/hLpFPAH0TnFI76taybrze2/h1fDRIdMjuht/ttb1DXXndFeoRofe92I3i6CZhU3ppCu3iPGha294O6lbfJOmVKrKCtRvPdcYHgrAVH1B2+iZEAjIsoFWAQJQ8iEs273Lc+hBkO0NzyKq6ZAWRYLIDLpx2Hau3d8fMTrUNdR18eSSaMVOaDHmKUp4HPE80KSy5pfWPJdFzBhygCUdImv0ztvBoffvmDn7pS5v0fIQFt/T9TTQuTc8BxO17WVUgWureFfw+ArX5NBHIfG3FzrkkEP/M34CQx8N5ZN+kpEAAAAASUVORK5CYII=">
+      <div class="room-id">ติดที่ตู้ Control Panel</div>
+    </div>
+  </div>
+</body>
+</html>
